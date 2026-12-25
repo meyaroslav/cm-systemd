@@ -2,7 +2,7 @@
 
 Продукт: Indeed CM
 
-Затрагиваемые компоненты: Серверные компоненты Indeed CM
+Затрагиваемые компоненты: серверные компоненты Indeed CM
 
 ## Описание
 
@@ -86,6 +86,31 @@ cm-wizard
 ## Загрузка конфигурации и запуск пользовательских служб
 
 1. Получите UID доменной учетной записи:
-2. Выполните перезагрузку конфигурации пользовательского systemd.
-3. Включите все пользовательские службы в автозапуск.
-4. Запустите службы.
+```
+id -u servicecm
+```
+2. Выполните перезагрузку конфигурации пользовательского systemd:
+```
+sudo -u servicecm env \
+XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
+systemctl --user daemon-reload
+```
+3. Включите все пользовательские службы в автозапуск:
+```
+sudo -u servicecm env \
+XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
+systemctl --user enable \
+cm-agentregistrationapi cm-agentserviceapi cm-api \
+cm-credprovapi cm-mc cm-oidc cm-rss cm-ss cm-wizard
+```
+4. Запустите службы:
+```
+sudo -u servicecm env \
+XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
+systemctl --user start \
+cm-agentregistrationapi cm-agentserviceapi cm-api \
+cm-credprovapi cm-mc cm-oidc cm-rss cm-ss cm-wizard
+```
