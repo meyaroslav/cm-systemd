@@ -1,4 +1,4 @@
-# Запуск серверных компонентов Indeed CM с использованием пользовательского systemd
+# Запуск служб Indeed CM с использованием пользовательского systemd
 
 Продукт: Indeed CM
 
@@ -6,7 +6,7 @@
 
 ## Описание
 
-Для запуска серверных компонентов Indeed CM используйте пользовательские службы systemd под доменной учетной записью LDAP.
+Для запуска серверных компонентов Indeed CM настройте пользовательские службы systemd, работающие от имени доменной учетной записи LDAP.
 
 ## Настройка пользовательского systemd
 
@@ -24,7 +24,7 @@ sudo -u servicecm mkdir -p /home/INDEED/servicecm/.config/systemd/user
 ```
 sudo -u servicecm -H bash
 ```
-2. Создайте unit-файлы для серверных компонентов Indeed CM:
+2. Создайте unit-файлы для пользовательских служб Indeed CM:
 ```
 for item in \
 "cm-agentregistrationapi agentregistrationapi Cm.Web.AgentRegistrationService.API 5006" \
@@ -87,14 +87,14 @@ XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
 systemctl --user daemon-reload
 ```
-3. Включите все пользовательские службы в автозапуск:
+3. Включите все пользовательские службы Indeed CM в автозапуск:
 ```
 sudo -u servicecm env \
 XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
 systemctl --user enable cm-*.service
 ```
-4. Запустите службы:
+4. Запустите пользовательские службы Indeed CM:
 ```
 sudo -u servicecm env \
 XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
