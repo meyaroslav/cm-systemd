@@ -18,7 +18,7 @@ sudo loginctl enable-linger servicecm
 ```
 sudo -u servicecm mkdir -p /home/INDEED/servicecm/.config/systemd/user
 ```
-## Создание пользовательских unit-файлов:
+## Создание пользовательских unit-файлов
 
 1. Переключитесь на доменную учетную запись:
 ```
