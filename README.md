@@ -1,4 +1,4 @@
-# Запуск служб Indeed CM с использованием пользовательского systemd
+# Запуск серверных компонентов Indeed CM с использованием пользовательского systemd
 
 Продукт: Indeed CM
 
@@ -71,7 +71,7 @@ exit
 
 Отключите системные службы Indeed CM:
 ```
-sudo systemctl disable --now 'cm-*.service'
+sudo systemctl disable --now cm-*.service
 ```
 
 ## Загрузка конфигурации и запуск пользовательских служб
@@ -92,13 +92,12 @@ systemctl --user daemon-reload
 sudo -u servicecm env \
 XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
-systemctl --user enable 'cm-*.service'
+systemctl --user enable cm-*.service
 ```
 4. Запустите службы:
 ```
 sudo -u servicecm env \
 XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
-systemctl --user start \
-cm-agentregistrationapi 'cm-*.service'
+systemctl --user start cm-*.service
 ```
