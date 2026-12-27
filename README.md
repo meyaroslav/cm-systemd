@@ -37,15 +37,15 @@ for item in \
 "cm-ss ss Cm.Web.SelfService 5002" \
 "cm-wizard wizard Cm.Web.Wizard 5009"
 do
-read -r name dir exec port <<< "$item"
-cat > "/home/INDEED/servicecm/.config/systemd/user/$name.service" <<EOF
+read -r service folder application port <<< "$item"
+cat > "/home/INDEED/servicecm/.config/systemd/user/$service.service" <<EOF
 [Unit]
-Description=Indeed CM $name
+Description=Indeed CM $service
 After=network.target
 
 [Service]
-WorkingDirectory=/opt/indeed/cm/$dir
-ExecStart=/opt/indeed/cm/$dir/$exec
+WorkingDirectory=/opt/indeed/cm/$folder
+ExecStart=/opt/indeed/cm/$folder/$application
 Restart=always
 RestartSec=10
 KillSignal=SIGINT
@@ -71,16 +71,7 @@ exit
 
 Отключите системные службы Indeed CM:
 ```
-sudo systemctl disable --now \
-cm-agentregistrationapi \
-cm-agentserviceapi \
-cm-api \
-cm-credprovapi \
-cm-mc \
-cm-oidc \
-cm-rss \
-cm-ss \
-cm-wizard
+sudo systemctl disable --now 'cm-*.service'
 ```
 
 ## Загрузка конфигурации и запуск пользовательских служб
@@ -101,9 +92,7 @@ systemctl --user daemon-reload
 sudo -u servicecm env \
 XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
-systemctl --user enable \
-cm-agentregistrationapi cm-agentserviceapi cm-api \
-cm-credprovapi cm-mc cm-oidc cm-rss cm-ss cm-wizard
+systemctl --user enable 'cm-*.service'
 ```
 4. Запустите службы:
 ```
@@ -111,6 +100,5 @@ sudo -u servicecm env \
 XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
 systemctl --user start \
-cm-agentregistrationapi cm-agentserviceapi cm-api \
-cm-credprovapi cm-mc cm-oidc cm-rss cm-ss cm-wizard
+cm-agentregistrationapi 'cm-*.service'
 ```
