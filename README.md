@@ -109,12 +109,13 @@ sudo bash ./stop-cm-services.sh
 
 Для корректной работы серверных компонентов Indeed CM необходимо предоставить локальной учетной записи доступ к каталогам, содержащие ключи и файл PFX.
 
-1. Назначьте локальную учетную запись владельцем файлов ключей и установите права доступа:
+1. Скопируйте файл PFX в пользовательское хранилище сертификатов локальной учетной записи.
+2. Назначьте локальную учетную запись владельцем файлов ключей и установите права доступа:
 ```
 sudo chown cmrunner:cmrunner /etc/indeed/cm/keys/*.xml
 sudo chmod 600 /etc/indeed/cm/keys/*.xml
 ```
-2. Назначьте локальную учетную запись владельцем файла PFX и установите права доступа:
+3. Назначьте локальную учетную запись владельцем файла PFX и установите права доступа:
 ```
 sudo chown cmrunner:cmrunner /home/cmrunner/.dotnet/corefx/cryptography/x509stores/my/PFXFILE.pfx
 sudo chmod 600 /home/cmrunner/.dotnet/corefx/cryptography/x509stores/my/PFXFILE.pfx
