@@ -2,54 +2,80 @@
 
 Продукт: Indeed CM
 
-Затрагиваемые компоненты: серверные компоненты Indeed CM
+Затрагиваемые компоненты: Серверные компоненты Indeed CM
 
 ## Описание
 
-Для запуска серверных компонентов Indeed CM настройте пользовательские службы systemd, работающие от имени доменной учетной записи LDAP.
+Для запуска серверных компонентов Indeed CM настройте пользовательские службы systemd, работающие от имени локальной учетной записи.
+
+## Создание локальной учетной записи
+
+Выполните команду:
+```
+sudo adduser <имя пользователя>
+```
+Пример:
+```
+sudo adduser cmrunner
+```
 
 ## Настройка пользовательского systemd
 
-1. Включите механизм Linger для доменной учетной записи:
+1. Включите механизм Linger для локальной учетной записи:
 ```
-sudo loginctl enable-linger servicecm
+sudo loginctl enable-linger cmrunner
 ```
-2. Создайте каталог для пользовательских unit-файлов:
+2. Переключитесь на локальную учетную запись:
 ```
-sudo -u servicecm mkdir -p /home/INDEED/servicecm/.config/systemd/user
+su - cmrunner
 ```
+3. Создайте каталог для пользовательских unit-файлов:
+```
+mkdir -p ~/.config/systemd/user
+```
+4. Завершите работу в оболочке локальной учетной записи:
+```
+exit
+```
+
 ## Создание пользовательских unit-файлов
 
-1. Переключитесь на доменную учетную запись:
+1. Переключитесь на локальную учетную запись:
 ```
-sudo -u servicecm -H bash
+su - cmrunner
 ```
-2. Создайте unit-файлы для пользовательских служб Indeed CM:
+2. Создайте файл:
 ```
-for item in \
-"cm-agentregistrationapi agentregistrationapi Cm.Web.AgentRegistrationService.API 5006" \
-"cm-agentserviceapi agentserviceapi Cm.Web.AgentService.API 5007" \
-"cm-api api Cm.Web.API 5004" \
-"cm-credprovapi credprovapi Cm.Web.CredProv.API 5005" \
-"cm-mc mc Cm.Web.ManagementConsole 5001" \
-"cm-oidc oidc Cm.Oidc.Server 5008" \
-"cm-rss rss Cm.Web.RemoteSelfService 5003" \
-"cm-ss ss Cm.Web.SelfService 5002" \
-"cm-wizard wizard Cm.Web.Wizard 5009"
+nano create-cm-services.sh
+```
+3. Вставьте в файл следующий шаблон:
+```
+#!/bin/bash
+
+for data in \
+    "Indeed CM Management Console Application|mc|cm-mc|Cm.Web.ManagementConsole|5001" \
+    "Indeed CM Self-Service Application|ss|cm-ss|Cm.Web.SelfService|5002" \
+    "Indeed CM Remote Self-Service Application|rss|cm-rss|Cm.Web.RemoteSelfService|5003" \
+    "Indeed CM Web API Application|api|cm-api|Cm.Web.API|5004" \
+    "Indeed CM Credential Provider API Application|credprovapi|cm-credprovapi|Cm.Web.CredProv.API|5005" \
+    "Indeed CM Agent Registration API Application|agentregistrationapi|cm-agentregistrationapi|Cm.Web.AgentRegistrationService.API|5006" \
+    "Indeed CM Agent Service API Application|agentserviceapi|cm-agentserviceapi|Cm.Web.AgentService.API|5007" \
+    "Indeed CM OIDC Application|oidc|cm-oidc|Cm.Oidc.Server|5008" \
+    "Indeed CM Wizard Application|wizard|cm-wizard|Cm.Web.Wizard|5009"
 do
-read -r service folder application port <<< "$item"
-cat > "/home/INDEED/servicecm/.config/systemd/user/$service.service" <<EOF
+    IFS='|' read -r desc dir cm exec port <<< "$data"
+    cat > "$HOME/.config/systemd/user/$cm.service" <<EOF
 [Unit]
-Description=Indeed CM $service
-After=network.target
+Description=$desc
 
 [Service]
-WorkingDirectory=/opt/indeed/cm/$folder
-ExecStart=/opt/indeed/cm/$folder/$application
+WorkingDirectory=/opt/indeed/cm/$dir/
+ExecStart=/opt/indeed/cm/$dir/$exec
 Restart=always
 RestartSec=10
 KillSignal=SIGINT
-Environment=ASPNETCORE_URLS=http://localhost:$port
+SyslogIdentifier=$cm
+Environment=ASPNETCORE_URLS="http://localhost:$port"
 Environment=ASPNETCORE_ENVIRONMENT=Production
 Environment=DOTNET_PRINT_TELEMETRY_MESSAGE=false
 
@@ -58,46 +84,46 @@ WantedBy=default.target
 EOF
 done
 ```
-3. Завершите работу в оболочке доменной учетной записи:
+4. Сохраните файл.
+5. Назначьте права на выполнение bash-скрипта:
+```
+chmod +x create-cm-services.sh
+```
+6. Запустите bash-скрипт:
+```
+./create-cm-services.sh
+```
+7. Завершите работу в оболочке локальной учетной записи:
 ```
 exit
 ```
 
-## Настройка прав доступа
-
-Предоставьте доменной учетной записи права на запись в каталоги и файлы, необходимые для работы серверных компонентов Indeed CM.
-
 ## Отключение системных служб
 
-Отключите системные службы Indeed CM:
+Данный шаг необходимо выполнять только в том случае, если Indeed CM уже был установлен и системные службы были настроены для запуска от имени ```www-data```. Если настройка пользовательских служб выполняется до установки Indeed CM, данный шаг пропускается.
+
+В дистрибутиве Indeed CM перейдите в каталог ```IndeedCM.LinuxServer/Misc``` и запустите bash-срипт ```stop-cm-services.sh```:
 ```
-sudo systemctl disable --now cm-*.service
+sudo bash ./stop-cm-services.sh
 ```
 
-## Загрузка конфигурации и запуск пользовательских служб
+## Настройка прав доступа
 
-1. Получите UID доменной учетной записи:
+Для корректной работы серверных компонентов Indeed CM необходимо предоставить локальной учетной записи доступ к каталогам, содержащим ключи ASP.NET Core Data Protection и сертификат сервера.
+
+## Запуск пользовательских служб
+
+Войдите в сеанс под локальной учетной записью ```cmrunner```.
+
+1. Выполните перезагрузку конфигурации пользовательского systemd:
 ```
-id -u servicecm
-```
-2. Выполните перезагрузку конфигурации пользовательского systemd:
-```
-sudo -u servicecm env \
-XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
-DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
 systemctl --user daemon-reload
 ```
-3. Включите все пользовательские службы Indeed CM в автозапуск:
+2. Включите все пользовательские службы Indeed CM в автозапуск:
 ```
-sudo -u servicecm env \
-XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
-DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
-systemctl --user enable cm-*.service
+systemctl --user enable cm-mc cm-ss cm-rss cm-api cm-credprovapi cm-agentregistrationapi cm-agentserviceapi cm-oidc
 ```
-4. Запустите пользовательские службы Indeed CM:
+3. Запустите пользовательские службы Indeed CM:
 ```
-sudo -u servicecm env \
-XDG_RUNTIME_DIR=/run/user/<UID доменной учетной записи> \
-DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<UID доменной учетной записи>/bus \
-systemctl --user start cm-*.service
+systemctl --user start cm-mc cm-ss cm-rss cm-api cm-credprovapi cm-agentregistrationapi cm-agentserviceapi cm-oidc
 ```
